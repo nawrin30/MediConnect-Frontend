@@ -137,6 +137,7 @@ export default function Dashboard() {
   const [reminders, setReminders] = useState<any[]>([]);
   const [favorites, setFavorites] = useState<any[]>([]);
   const [payments, setPayments] = useState<any[]>([]);
+  const [paymentBusy, setPaymentBusy] = useState("");
   const [favoriteDoctorId, setFavoriteDoctorId] = useState("");
   const [recordTitle, setRecordTitle] = useState("");
   const [recordCategory, setRecordCategory] = useState("LAB_REPORT");
@@ -302,6 +303,26 @@ export default function Dashboard() {
     loadDashboard();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [role]);
+
+  async function checkoutPayment(paymentId: string) {
+    setPaymentBusy(paymentId);
+    setNotice("");
+
+    try {
+      const result: any = await api(`/payments/${paymentId}/checkout`, {
+        method: "POST"
+      });
+
+      if (!result.GatewayPageURL) {
+        throw new Error("Checkout URL was not returned.");
+      }
+
+      window.location.assign(result.GatewayPageURL);
+    } catch (e: any) {
+      setNotice(e.message || "Could not start payment.");
+      setPaymentBusy("");
+    }
+  }
 
   async function logout() {
     try {
@@ -1132,17 +1153,45 @@ export default function Dashboard() {
               {!favorites.length && <p className="muted mt-3">No favorite doctors yet.</p>}
             </Section>
 
-            <Section title="Payment History" description="Your recorded payments.">
+            <Section id="payments" title="Payment History" description="Track your appointment payments and transaction status.">
               {payments.length ? payments.map((item) => (
-                <div key={item._id} className="border-b py-3 flex justify-between gap-3">
+                <div key={item._id} className="border-b py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                   <div>
-                    <b>{item.transactionId || "Payment"}</b>
-                    <p className="muted text-xs">{formatDate(item.createdAt)}</p>
-                    <p className="text-sm">{item.currency || "BDT"} {item.amount}</p>
+                    <b>{item.appointment?.doctor?.name
+                      ? `Dr. ${item.appointment.doctor.name}`
+                      : item.transactionId || "Appointment Payment"}</b>
+                    <p className="muted text-xs mt-1">
+                      {item.appointment?.startsAt
+                        ? `Appointment: ${formatDate(item.appointment.startsAt)}`
+                        : formatDate(item.createdAt)}
+                    </p>
+                    <p className="text-sm font-semibold mt-1">
+                      {item.currency || "BDT"} {item.amount}
+                    </p>
+                    <p className="muted text-xs mt-1">
+                      Transaction: {item.transactionId || "Not generated yet"}
+                    </p>
                   </div>
-                  <Status value={item.status} />
+                  <div className="flex items-center gap-3">
+                    <Status value={item.status} />
+                    {item.status !== "PAID" &&
+                      item.status !== "REFUNDED" &&
+                      !["CANCELLED", "DECLINED", "COMPLETED"].includes(
+                        item.appointment?.status
+                      ) && (
+                        <button
+                          className="btn"
+                          disabled={paymentBusy === item._id}
+                          onClick={() => checkoutPayment(item._id)}
+                        >
+                          {paymentBusy === item._id ? "Starting..." : "Pay Now"}
+                        </button>
+                      )}
+                  </div>
                 </div>
-              )) : <p className="muted">No payment records found.</p>}
+              )) : (
+                <p className="muted">No payment records found. Book an appointment to see its payment here.</p>
+              )}
             </Section>
 
             <Section title="MediMate AI" description="General health information only—not diagnosis or treatment.">
