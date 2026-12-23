@@ -1,0 +1,1 @@
+import Link from "next/link";export default function Contact(){return <main className="container py-16"><Link href="/">← Home</Link><h1 className="text-4xl font-bold text-navy mt-8">Contact</h1><p className="muted mt-4">Contact support through your deployment administrator. Email delivery is not configured in this starter.</p></main>}

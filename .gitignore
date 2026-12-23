@@ -1,0 +1,11 @@
+cat > .gitignore <<'EOF'
+node_modules/
+.next/
+out/
+.env
+.env.*
+!.env.example
+coverage/
+dist/
+.vercel/
+EOF

@@ -1,0 +1,1 @@
+import Link from "next/link";export default function About(){return <main className="container py-16"><Link href="/">← Home</Link><h1 className="text-4xl font-bold text-navy mt-8">About MediConnect</h1><p className="muted mt-4 max-w-2xl">MediConnect brings appointment access, care coordination and general health education into one connected platform.</p></main>}
