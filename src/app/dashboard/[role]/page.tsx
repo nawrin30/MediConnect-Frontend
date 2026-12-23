@@ -99,7 +99,7 @@ function Status({ value }: { value: any }) {
 
   return (
     <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${color}`}>
-      {status}
+      {status === "DEMO_PAID" ? "DEMO PAID" : status}
     </span>
   );
 }
@@ -320,6 +320,28 @@ export default function Dashboard() {
       window.location.assign(result.GatewayPageURL);
     } catch (e: any) {
       setNotice(e.message || "Could not start payment.");
+      setPaymentBusy("");
+    }
+  }
+
+  async function demoPayment(paymentId: string) {
+    setPaymentBusy(paymentId);
+    setNotice("");
+
+    try {
+      const result: any = await api(`/payments/${paymentId}/demo`, {
+        method: "POST"
+      });
+
+      if (!result.success || !result.demo) {
+        throw new Error("Demo payment could not be completed.");
+      }
+
+      setNotice("Demo payment recorded — no money was charged.");
+      await loadDashboard();
+    } catch (e: any) {
+      setNotice(e.message || "Demo payment failed.");
+    } finally {
       setPaymentBusy("");
     }
   }
@@ -1198,16 +1220,31 @@ export default function Dashboard() {
                     <Status value={item.status} />
                     {item.status !== "PAID" &&
                       item.status !== "REFUNDED" &&
+                      item.status !== "DEMO_PAID" &&
                       !["CANCELLED", "DECLINED", "COMPLETED"].includes(
                         item.appointment?.status
                       ) && (
-                        <button
-                          className="btn"
-                          disabled={paymentBusy === item._id}
-                          onClick={() => checkoutPayment(item._id)}
-                        >
-                          {paymentBusy === item._id ? "Starting..." : "Pay Now"}
-                        </button>
+                        <>
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            className="btn"
+                            disabled={paymentBusy === item._id}
+                            onClick={() => demoPayment(item._id)}
+                          >
+                            {paymentBusy === item._id ? "Processing..." : "Complete Demo Payment"}
+                          </button>
+                          <button
+                            className="btn btn-outline"
+                            disabled={paymentBusy === item._id}
+                            onClick={() => checkoutPayment(item._id)}
+                          >
+                            SSLCommerz Sandbox
+                          </button>
+                        </div>
+                        <p className="text-xs text-amber-700 mt-2">
+                          Demo only — no money is charged or received.
+                        </p>
+                        </>
                       )}
                   </div>
                 </div>

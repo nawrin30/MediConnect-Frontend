@@ -75,6 +75,24 @@ export default function MyAppointments(){
     }
   }
 
+  async function demoPay(paymentId:string){
+    setBusy(paymentId);
+    setError("");
+    try{
+      const result:any=await api(`/payments/${paymentId}/demo`,{
+        method:"POST"
+      });
+      if(!result.success || !result.demo){
+        throw new Error("Demo payment could not be completed.");
+      }
+      await load();
+    }catch(e:any){
+      setError(e.message||"Demo payment failed.");
+    }finally{
+      setBusy("");
+    }
+  }
+
   function paymentFor(appointmentId:string){
     return payments.find(p=>
       String(p.appointment?._id||p.appointment)===String(appointmentId)
@@ -101,6 +119,7 @@ export default function MyAppointments(){
           const canPay=payment&&
             payment.status!=="PAID"&&
             payment.status!=="REFUNDED"&&
+            payment.status!=="DEMO_PAID"&&
             !["CANCELLED","DECLINED","COMPLETED"].includes(a.status);
 
           return (
@@ -114,19 +133,31 @@ export default function MyAppointments(){
               <p className="mt-3 text-sm">Appointment: <b>{a.status}</b></p>
               {role==="PATIENT"&&
                 <p className="text-sm mt-1">
-                  Payment: <b>{payment?.status||a.paymentStatus||"PENDING"}</b>
+                  Payment: <b>{payment?.status==="DEMO_PAID"?"DEMO PAID":payment?.status||a.paymentStatus||"PENDING"}</b>
                 </p>
               }
               {a.reason&&<p className="text-sm muted mt-2">Reason: {a.reason}</p>}
 
               {canPay&&(
-                <button
-                  className="btn w-full mt-4"
-                  disabled={busy===payment._id}
-                  onClick={()=>payNow(payment._id)}
-                >
-                  {busy===payment._id?"Starting checkout...":"Pay Now"}
-                </button>
+                <div className="mt-4 space-y-2">
+                  <button
+                    className="btn w-full"
+                    disabled={busy===payment._id}
+                    onClick={()=>demoPay(payment._id)}
+                  >
+                    {busy===payment._id?"Processing...":"Complete Demo Payment — No Money Charged"}
+                  </button>
+                  <button
+                    className="btn btn-outline w-full"
+                    disabled={busy===payment._id}
+                    onClick={()=>payNow(payment._id)}
+                  >
+                    Open SSLCommerz Sandbox
+                  </button>
+                  <p className="text-xs text-amber-700">
+                    Demo only. No real payment is made or received.
+                  </p>
+                </div>
               )}
 
               {role==="PATIENT"&&(a.status==="PENDING"||a.status==="CONFIRMED")&&(
