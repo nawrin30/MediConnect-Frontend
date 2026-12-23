@@ -9,3 +9,5 @@ coverage/
 dist/
 .vercel/
 EOF
+.vercel
+.env*

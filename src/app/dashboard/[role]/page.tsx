@@ -182,12 +182,91 @@ export default function Dashboard() {
     }
   }
 
+  async function loadRoleData(user: any) {
+    if (role === "DOCTOR") {
+      const [
+        doctorData,
+        patients,
+        prescriptionsData,
+        consultationsData,
+        earningsData,
+        followUpsData
+      ]: any[] = await Promise.all([
+        loadOptional(`/doctors/${user.id}`),
+        loadOptional("/doctor-management/patients"),
+        loadOptional("/prescriptions/doctor"),
+        loadOptional("/doctor-management/consultations"),
+        loadOptional("/doctor-management/earnings"),
+        loadOptional("/doctor-management/follow-ups")
+      ]);
+
+      setProfile(doctorData?.doctor || {});
+
+      const availability = doctorData?.availability || [];
+      setSchedule(
+        DAYS.map((_, weekday) => {
+          const rows = availability.filter(
+            (item: any) => item.weekday === weekday
+          );
+
+          return {
+            weekday,
+            active: rows.length > 0,
+            startTime: rows[0]?.startTime || "",
+            endTime: rows[0]?.endTime || "",
+            startTime2: rows[1]?.startTime || "",
+            endTime2: rows[1]?.endTime || "",
+            slotMinutes: rows[0]?.slotMinutes || 30
+          };
+        })
+      );
+
+      setDoctorPatients(getArray(patients, "patients"));
+      setDoctorPrescriptions(getArray(prescriptionsData, "prescriptions"));
+      setConsultations(getArray(consultationsData, "consultations"));
+      setEarnings(earningsData?.earnings || earningsData || {});
+      setFollowUps(getArray(followUpsData, "followUps", "followups"));
+    }
+
+    if (role === "PATIENT") {
+      const [p, r, rem, fav, pay]: any[] = await Promise.all([
+        loadOptional("/prescriptions/my"),
+        loadOptional("/records"),
+        loadOptional("/reminders"),
+        loadOptional("/favorites"),
+        loadOptional("/payments/my")
+      ]);
+
+      setPrescriptions(getArray(p, "prescriptions"));
+      setRecords(getArray(r, "records"));
+      setReminders(getArray(rem, "reminders"));
+      setFavorites(getArray(fav, "favorites"));
+      setPayments(getArray(pay, "payments"));
+    }
+
+    if (role === "ADMIN") {
+      const [a, p, s, r, an]: any[] = await Promise.all([
+        loadOptional("/admin/appointments"),
+        loadOptional("/admin/payments"),
+        loadOptional("/admin/specializations"),
+        loadOptional("/admin/reviews"),
+        loadOptional("/admin/analytics")
+      ]);
+
+      setAdminAppointments(getArray(a, "appointments"));
+      setAdminPayments(getArray(p, "payments"));
+      setSpecializations(getArray(s, "specializations"));
+      setReviews(getArray(r, "reviews"));
+      setAnalytics(an?.analytics || an || {});
+    }
+  }
+
   async function loadDashboard() {
     setLoading(true);
     setError("");
 
     try {
-      const [userData, statsData, appointmentData]: any =
+      const [userData, statsData, appointmentData]: any[] =
         await Promise.all([
           api("/auth/me"),
           api(`/dashboard/${role.toLowerCase()}`),
@@ -195,85 +274,22 @@ export default function Dashboard() {
         ]);
 
       const user = userData.user;
+
       setMe(user);
       setAccountProfile({
         name: user?.name || "",
         phone: user?.phone || ""
       });
       setStats(statsData.stats || {});
-      setAppointments(
-        getArray(appointmentData, "appointments")
-      );
+      setAppointments(getArray(appointmentData, "appointments"));
 
-      if (role === "DOCTOR") {
-        const doctorData: any = await loadOptional(`/doctors/${user.id}`);
-        setProfile(doctorData?.doctor || {});
+      // Show the main dashboard without waiting for optional data.
+      setLoading(false);
 
-        const availability = doctorData?.availability || [];
-        setSchedule(
-          DAYS.map((_, weekday) => {
-            const rows = availability.filter(
-              (item: any) => item.weekday === weekday
-            );
-            return {
-              weekday,
-              active: rows.length > 0,
-              startTime: rows[0]?.startTime || "",
-              endTime: rows[0]?.endTime || "",
-              startTime2: rows[1]?.startTime || "",
-              endTime2: rows[1]?.endTime || "",
-              slotMinutes: rows[0]?.slotMinutes || 30
-            };
-          })
-        );
-
-        const [patients, prescriptionsData, consultationsData,
-          earningsData, followUpsData]: any[] = await Promise.all([
-          loadOptional("/doctor-management/patients"),
-          loadOptional("/prescriptions/doctor"),
-          loadOptional("/doctor-management/consultations"),
-          loadOptional("/doctor-management/earnings"),
-          loadOptional("/doctor-management/follow-ups")
-        ]);
-
-        setDoctorPatients(getArray(patients, "patients"));
-        setDoctorPrescriptions(getArray(prescriptionsData, "prescriptions"));
-        setConsultations(getArray(consultationsData, "consultations"));
-        setEarnings(earningsData?.earnings || earningsData || {});
-        setFollowUps(getArray(followUpsData, "followUps", "followups"));
-      }
-
-      if (role === "PATIENT") {
-        const [p, r, rem, fav, pay]: any[] = await Promise.all([
-          loadOptional("/prescriptions/my"),
-          loadOptional("/records"),
-          loadOptional("/reminders"),
-          loadOptional("/favorites"),
-          loadOptional("/payments/my")
-        ]);
-
-        setPrescriptions(getArray(p, "prescriptions"));
-        setRecords(getArray(r, "records"));
-        setReminders(getArray(rem, "reminders"));
-        setFavorites(getArray(fav, "favorites"));
-        setPayments(getArray(pay, "payments"));
-      }
-
-      if (role === "ADMIN") {
-        const [a, p, s, r, an]: any[] = await Promise.all([
-          loadOptional("/admin/appointments"),
-          loadOptional("/admin/payments"),
-          loadOptional("/admin/specializations"),
-          loadOptional("/admin/reviews"),
-          loadOptional("/admin/analytics")
-        ]);
-
-        setAdminAppointments(getArray(a, "appointments"));
-        setAdminPayments(getArray(p, "payments"));
-        setSpecializations(getArray(s, "specializations"));
-        setReviews(getArray(r, "reviews"));
-        setAnalytics(an?.analytics || an || {});
-      }
+      // Load role-specific information in the background.
+      void loadRoleData(user).catch((error) => {
+        console.error("Additional dashboard data loading failed:", error);
+      });
     } catch (e: any) {
       setError(e.message || "Unable to load dashboard.");
     } finally {
