@@ -375,6 +375,13 @@ export default function Dashboard() {
   }
 
   async function saveSchedule() {
+    const fee = Number(profile.fee);
+
+    if (!Number.isFinite(fee) || fee < 10 || fee > 500000) {
+      setScheduleMsg("Please enter a valid consultation fee between BDT 10 and BDT 500,000.");
+      return;
+    }
+
     setBusy(true);
     setScheduleMsg("");
 
@@ -935,6 +942,21 @@ export default function Dashboard() {
             description="Set your chamber address and weekly visiting hours."
           >
             <div className="grid sm:grid-cols-2 gap-3">
+              <label className="text-sm font-semibold">
+                Consultation Fee (BDT)
+                <input
+                  className="field mt-1"
+                  type="number"
+                  min="10"
+                  max="500000"
+                  step="1"
+                  value={profile.fee ?? ""}
+                  onChange={(e) =>
+                    setProfile((v: any) => ({ ...v, fee: e.target.value }))
+                  }
+                  placeholder="Enter your actual consultation fee"
+                />
+              </label>
               {["chamberName", "chamberAddress", "district", "division"].map((key) => (
                 <label key={key} className="text-sm font-semibold capitalize">
                   {key.replace(/([A-Z])/g, " $1")}
