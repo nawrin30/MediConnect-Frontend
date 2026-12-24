@@ -1,152 +1,147 @@
-# MediConnect – Backend API
+# MediConnect – Healthcare Appointment Management Platform
 
-<p align="center">
+MediConnect is a web-based healthcare appointment management platform that connects patients, doctors, and administrators through a centralized system. It provides an organized way to search for doctors, book appointments, manage schedules, and access role-specific dashboards.
 
-  **A Smart Healthcare Management Platform**
+## 🌐 Live Demo
 
-  Secure, scalable REST API powering the MediConnect healthcare platform.
+**Frontend:** https://mediconnect-frontend-mu.vercel.app
 
-</p>
+**Backend API:** https://mediconnect-backend-iota.vercel.app
 
-<p align="center">
+## 📌 Project Overview
 
-  [Live Website](https://mediconnect-frontend-mu.vercel.app) ·
-  [Backend API](https://mediconnect-backend-iota.vercel.app) ·
-  [API Health](https://mediconnect-backend-iota.vercel.app/api/health) ·
-  [GitHub Repository](https://github.com/nawrin30/MediConnect-Backend)
+MediConnect is designed to simplify healthcare appointment management through a user-friendly interface and role-based access control.
 
-</p>
+The platform supports three different user roles:
 
----
+- **Patient:** Search for doctors, book appointments, manage appointments, and view personal information.
+- **Doctor:** Manage availability, view appointments, and handle appointment requests.
+- **Admin:** Manage users, roles, and platform activities.
 
-## About the Project
+## ✨ Key Features
 
-MediConnect is a modern healthcare management platform designed to connect patients and healthcare professionals through a centralized digital system.
+- User registration and login
+- JWT-based authentication
+- Role-based authorization
+- Separate dashboards for Patient, Doctor, and Admin
+- Doctor search and appointment booking
+- Appointment management
+- Doctor availability management
+- Payment workflow with SSLCommerz Sandbox integration
+- Demo payment option (no real money charged)
+- Protected routes and role-based access
+- Responsive user interface
+- Backend API integration
 
-The backend provides secure authentication, appointment management, doctor information, patient records, prescriptions, notifications, and other healthcare-related services.
-
-## Key Features
-
-- Secure user authentication with JWT and HTTP-only cookies.
-- Role-based access control.
-- Patient and doctor management.
-- Doctor information and management.
-- Appointment booking and management.
-- Patient dashboard APIs.
-- Medical records management.
-- Prescription management.
-- Notifications and reminders.
-- Favorite doctors management.
-- Payment management.
-- AI-related API integration.
-- Admin management APIs.
-
-## Technology Stack
+## 🛠️ Technologies Used
 
 | Technology | Purpose |
 |---|---|
-| Node.js | Runtime environment |
-| Express.js | Backend framework |
-| MongoDB | Database |
-| Mongoose | Database modeling |
-| JWT | Authentication |
-| bcrypt | Password security |
-| Zod | Data validation |
-| Helmet | Security headers |
-| CORS | Cross-origin requests |
-| Cookie Parser | Cookie handling |
-| Express Rate Limit | API protection |
+| Next.js | Frontend framework |
+| React.js | User interface |
+| TypeScript | Type-safe development |
+| Tailwind CSS | Styling |
+| Lucide React | Icons |
+| Vercel | Frontend deployment |
 
-## Project Structure
+## 📂 Project Structure
 
 ```text
-backend/
-├── api/
-│   └── index.js
+MediConnect-Frontend/
+│
+├── public/
+│
 ├── src/
-│   ├── middleware/
-│   ├── models/
-│   ├── routes/
-│   ├── server.js
+│   ├── app/
+│   │   ├── appointments/
+│   │   ├── dashboard/
+│   │   ├── login/
+│   │   ├── register/
+│   │   └── ...
+│   │
+│   ├── components/
 │   └── ...
-├── .env.example
+│
 ├── package.json
+├── next.config.ts
+├── tsconfig.json
 └── README.md
 ```
 
-## Installation & Setup
+## ⚙️ Installation & Setup
 
-### 1. Clone Repository
+### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/nawrin30/MediConnect-Backend.git
-cd MediConnect-Backend
+git clone https://github.com/nawrin30/MediConnect-Frontend.git
 ```
 
-### 2. Install Dependencies
+### 2. Navigate to the Project Folder
+
+```bash
+cd MediConnect-Frontend
+```
+
+### 3. Install Dependencies
 
 ```bash
 npm install
 ```
 
-### 3. Configure Environment Variables
+### 4. Configure Environment Variables
 
-Create a `.env` file:
+Configure the frontend API base URL using the environment variable name and format already used in the project.
 
-```env
-PORT=5000
-NODE_ENV=development
-MONGODB_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret
-JWT_EXPIRES_IN=7d
-FRONTEND_URL=http://localhost:3000
-```
+Do not commit private credentials or secret keys.
 
-Never commit your actual `.env` file or credentials.
-
-### 4. Run Development Server
+### 5. Run the Development Server
 
 ```bash
 npm run dev
 ```
 
-Backend will run at:
+Open:
 
-`http://localhost:5000`
+```text
+http://localhost:3000
+```
 
-## API Information
+## 🚀 Build for Production
 
-**Production API:**
+```bash
+npm run build
+```
 
-https://mediconnect-backend-iota.vercel.app
+## 🔐 Authentication & Authorization
 
-**Health Check:**
+MediConnect uses JWT-based authentication to verify user identity.
 
-https://mediconnect-backend-iota.vercel.app/api/health
+Role-based authorization ensures that users can access only the features permitted for their assigned roles.
 
-## Deployment
+The three supported roles are:
 
-The backend is deployed using Vercel.
+- PATIENT
+- DOCTOR
+- ADMIN
 
-Production URL:
+## 💳 Payment Integration
 
-https://mediconnect-backend-iota.vercel.app
+The application includes an SSLCommerz Sandbox payment workflow for testing appointment payments.
 
-## Related Links
+A separate demo payment option is available for demonstration purposes. Demo transactions do not charge real money and are identified separately from real payment transactions.
 
-- **Frontend Website:** https://mediconnect-frontend-mu.vercel.app
-- **Frontend Repository:** https://github.com/nawrin30/MediConnect-Frontend
-- **Backend Repository:** https://github.com/nawrin30/MediConnect-Backend
+## 👩‍💻 Developer
 
-## Developer
+**Name:** Nawrin Tabassum
 
-**Nawrin Tarannum**
+**GitHub:** https://github.com/nawrin30
 
-- GitHub: https://github.com/nawrin30
-- LinkedIn: https://www.linkedin.com/in/nawrin-tarannum/
+**LinkedIn:** https://www.linkedin.com/in/nawrin-tarannum/
+
+## 📄 License
+
+This project was developed for educational and academic purposes.
 
 ---
 
-<p align="center">
-  Built with ❤️ for smarter healthcare management.
-</p>
+**MediConnect – Connecting Patients with Better Healthcare.**
